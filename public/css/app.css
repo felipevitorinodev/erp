@@ -785,7 +785,9 @@ a:hover {
     min-width: 0;
     min-height: 0;
     height: 100%;
-    padding: 1.35rem 1.4rem;
+    /* Rolagem do desktop acontece no .main: o rodapé fixo dos formulários desconta este padding. */
+    --main-pad-bottom: 1.35rem;
+    padding: 1.35rem 1.4rem var(--main-pad-bottom);
     gap: 1rem;
     overflow-x: hidden;
     overflow-y: auto;
@@ -1071,7 +1073,8 @@ a:hover {
 /* Formulários: Cancelar/Salvar sempre visíveis no rodapé da tela enquanto o formulário rola. */
 .card > form > .card__footer {
     position: sticky;
-    bottom: 0;
+    /* Encosta na borda de baixo da tela, sem a folga do padding do .main mostrando o conteúdo por baixo. */
+    bottom: calc(-1 * var(--main-pad-bottom, 0px));
     z-index: var(--z-sticky);
     box-shadow: 0 -8px 16px -12px rgba(22, 58, 95, 0.35);
 }
@@ -3392,6 +3395,7 @@ body.modal-ver-aberto {
     /* clip (não hidden): corta qualquer sobra lateral (dicas de gráfico, tabelas largas) sem criar
        área de rolagem, então a página nunca rola de lado e o sticky continua funcionando. */
     .main {
+        --main-pad-bottom: 0px;
         padding: 1rem;
         width: 100%;
         overflow: visible;
@@ -5263,8 +5267,10 @@ body.auth-body {
 }
 
 @media (min-width: 900px) {
-    #form-venda,
-    #form-orcamento {
+    /* Grade de duas colunas só no layout com painel de resumo (Nova venda/Orçamento);
+       a edição da venda usa card com rodapé e não pode virar grade. */
+    #form-venda:has(> .venda-resumo),
+    #form-orcamento:has(> .venda-resumo) {
         display: grid;
         grid-template-columns: 1fr 320px;
         grid-template-rows: auto auto 1fr;
